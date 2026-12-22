@@ -56,6 +56,8 @@ https://github.com/xiaofang1998/dsh-session-wipe
 dsh plugin --profile <profile> add github:xiaofang1998/dsh-session-wipe
 ```
 
+插件已收录到 [DSH Plugin Market](https://dsh-plugin.market/plugin/xiaofang1998/dsh-session-wipe)。
+
 插件需要 DSH 0.3 系列和 Node.js 22 或更新版本。
 
 ## 失败与接口
