@@ -1,0 +1,4 @@
+- insert:
+    - id: session-wipe-host
+      name: dsh-session-wipe
+      config: {}

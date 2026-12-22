@@ -1,0 +1,5 @@
+node_modules/
+test/.tmp-wipe-*/
+*.log
+.DS_Store
+Thumbs.db

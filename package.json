@@ -1,0 +1,71 @@
+{
+  "name": "dsh-session-wipe",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Permanently delete a DSH sidebar session and its subagent lineage, with a bulk action for archived sessions.",
+  "license": "MIT",
+  "author": "xiaofang1998",
+  "homepage": "https://github.com/xiaofang1998/dsh-session-wipe#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaofang1998/dsh-session-wipe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaofang1998/dsh-session-wipe/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "session",
+    "delete"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.4.0",
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.2.1 <5.0.0",
+    "@deepseek-ai/dsh": ">=0.3.0-rc.4 <0.4.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check index.js && node --check client.js"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "README.md",
+    "LICENSE",
+    "test",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-api-workspace-controller"
+      ]
+    }
+  }
+}

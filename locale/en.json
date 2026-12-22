@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session wipe",
+    "description": "Adds permanent session deletion to the sidebar context menu, including a bulk action for archived sessions."
+  }
+}
