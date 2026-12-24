@@ -5,7 +5,11 @@ import { readFile } from 'node:fs/promises'
 test('the web half loads through the module loader and registers its menu, icon and overlay', async () => {
   const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
   const definitions = []
-  const window = { __ModuleLoader__: { load(definition) { definitions.push(definition) } } }
+  const reloads = []
+  const window = {
+    __ModuleLoader__: { load(definition) { definitions.push(definition) } },
+    location: { reload() { reloads.push(true) } },
+  }
   new Function('window', source)(window)
   assert.equal(definitions.length, 1)
   assert.equal(definitions[0].id, 'dsh-session-wipe')
@@ -89,4 +93,41 @@ test('the web half loads through the module loader and registers its menu, icon 
   const untitled = menu.resolve({ sessionId: 's4', displayTitle: '   ' })
   untitled[0].run()
   assert.equal(requestStore.getSnapshot().title, '未命名会话')
+
+  let refreshes = 0
+  ctx.sessions.refresh = async () => { refreshes += 1 }
+  const originalFetch = globalThis.fetch
+  try {
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        deletedSessionIds: ['s1', 's2'],
+        failed: [],
+        warnings: [],
+      }),
+    })
+    await injected.submit({ kind: 'archived' })
+    assert.equal(reloads.length, 1)
+    assert.equal(refreshes, 0)
+    assert.equal(requestStore.getSnapshot(), null)
+
+    reloads.length = 0
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        deletedSessionIds: ['s1'],
+        failed: [],
+        warnings: [],
+      }),
+    })
+    await injected.submit({ kind: 'session', sessionId: 's1', title: '会话' })
+    assert.equal(reloads.length, 0)
+    assert.equal(refreshes, 1)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })

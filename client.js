@@ -347,6 +347,15 @@ window.__ModuleLoader__.load({
         }
 
         const deleted = deletedIdsOf(payload)
+        if (request.kind === 'archived' && deleted.length > 0
+          && typeof window !== 'undefined' && typeof window.location?.reload === 'function') {
+          // DSH 0.3.0-rc.5 can leave the workspace sidebar stuck after a
+          // multi-session removal. A fresh document rebuilds it with the
+          // surviving unarchived sessions.
+          requestStore.clear()
+          window.location.reload()
+          return
+        }
         const refreshed = await refreshSessions()
         leaveIfOpen(deleted)
         requestStore.clear()

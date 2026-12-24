@@ -1,6 +1,6 @@
 # dsh-session-wipe
 
-DSH 的会话彻底删除插件。它把危险操作放在会话右键菜单里，并在真正删除前要求一次明确的确认。适用于 DSH `0.3.0-rc.4`，版本范围见下文。
+DSH 的会话彻底删除插件。它把危险操作放在会话右键菜单里，并在真正删除前要求一次明确的确认。已适配 DSH `0.3.0-rc.4` 和 `0.3.0-rc.5`，版本范围见下文。
 
 ## 用法
 
@@ -40,7 +40,7 @@ DSH 的会话彻底删除插件。它把危险操作放在会话右键菜单里�
 
 对仍在内存中的会话，插件按当前 Agent 循环的释放顺序处理：`cancel({ kind: 'disposed' })` → `whenIdle()` → `scope.dispose()` → 关闭持久化写入句柄 → 注销 Agent → 从会话存储 `detach()`。所有会话都先按后代优先释放，然后才删除日志。写入句柄没有关闭、存储条目缺失或释放后仍能解析到 live 会话时，该会话会失败并保留日志，避免在活跃写入器下删除文件。
 
-删除成功后浏览器端刷新会话列表；如果当前打开的会话在删除集合中，会清空主面板。工作区列表由 Host 的实时事件更新，不需要额外刷新。删除失败且有部分会话已经删掉时，客户端仍会刷新列表、清空已删除的打开会话，并保留错误对话框。
+单个会话删除成功后，浏览器端刷新会话列表；如果当前打开的会话在删除集合中，会清空主面板。工作区列表由 Host 的实时事件更新，不需要额外刷新。批量删除全部已归档会话成功后，客户端会重新加载页面，让 DSH `0.3.0-rc.5` 从完整状态重建侧栏，避免批量移除后停留在空白的工作区视图。删除失败且有部分会话已经删掉时，客户端仍会刷新列表、清空已删除的打开会话，并保留错误对话框。
 
 ## 安装
 
@@ -58,7 +58,7 @@ dsh plugin --profile <profile> add github:xiaofang1998/dsh-session-wipe
 
 插件已收录到 [DSH Plugin Market](https://dsh-plugin.market/plugin/xiaofang1998/dsh-session-wipe)。
 
-插件需要 DSH 0.3 系列和 Node.js 22 或更新版本。
+插件需要 DSH 0.3 系列（最低 `0.3.0-rc.4`）和 Node.js 22 或更新版本。
 
 ## 失败与接口
 
@@ -86,9 +86,9 @@ dsh plugin --profile <profile> add github:xiaofang1998/dsh-session-wipe
 
 ## 兼容性与边界
 
-- 仅支持 DSH `>=0.3.0-rc.4 <0.4.0`，需要 Node.js 22 或更新版本。实际核对的 DSH 版本是 `0.3.0-rc.4`。
+- 兼容范围是 DSH `^0.3.0-rc.4`，需要 Node.js 22 或更新版本。分别在 `0.3.0-rc.4` 和 `0.3.0-rc.5` 上验证过；当前桌面版 `0.3.0-rc.5` 仍使用同一套 JSONL 持久化和运行时入口。
 - 只支持当前默认的 JSONL 持久化：每个会话一个目录，快照带 `location.path`。没有该路径的持久化提供方（例如 SQLite 分段存储）会被路径守卫拒绝，不会删除它的数据库或猜测路径。
-- 右键菜单、图标、浮层、locale、HTTP 精确路由和公开的会话/工作区事件使用当前公开或已观察到的扩展点。DSH 0.3.0-rc.4 没有公开的“永久删除会话”API，因此释放 live 会话和关闭 JSONL 写入器依赖当前可用的运行时形态：`agents.store` / `agents.detachEntered`、`sessions.store` 条目的 `detach()`、`sessionPersistence.tracker.writers`、`sessionProjectionCache.requireTable()`，以及 `uiWorkspace` 的 `mainReference` / `selection` / `clearMain()`。这些入口都有特性检查；缺失时释放会报错并停止删除该会话，而不是跳过保护。
+- 右键菜单、图标、浮层、locale、HTTP 精确路由和公开的会话/工作区事件使用当前公开或已观察到的扩展点。DSH 没有公开的“永久删除会话”API，因此释放 live 会话和关闭 JSONL 写入器依赖当前可用的运行时形态：`agents.store` / `agents.detachEntered`、`sessions.store` 条目的 `detach()`、`sessionPersistence.tracker.writers`、`sessionProjectionCache.requireTable()`，以及 `uiWorkspace` 的 `mainReference` / `selection` / `clearMain()`。这些入口都有特性检查；缺失时释放会报错并停止删除该会话，而不是跳过保护。
 - 工作区缓存（`headers`、`sessionPaths`、`missingSessionPaths`、`invalidSessionPaths`）只在通过公开方法移除归档、置顶和成员关系之后做 best-effort 清理。它们的名称不是公开契约；清理失败不影响通过公开方法已经移除的状态。
 - 插件不执行跨进程锁协调。它假设当前 DSH 进程是这些会话的写入者；同一条队列只串行化本插件的删除请求，不阻止其他客户端在删除期间重新打开同一会话。打开会话或写入中的外部进程不是本插件能安全处理的场景。
 
